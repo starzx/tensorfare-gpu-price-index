@@ -11,17 +11,17 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 
 ## Latest snapshot
 
-**Snapshot:** 2026-12-20 · **Offers:** 2,723 · **Providers:** 25 · **GPU models:** 148 · **Platform × location pairs:** 385
+**Snapshot:** 2026-12-20 · **Offers:** 2,689 · **Providers:** 25 · **GPU models:** 149 · **Platform × location pairs:** 385
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
-| H100 | 171 | 14 | $1.35 | $8.94 | $10.00 | $3.15 |
-| H200 | 131 | 13 | $1.62 | $10.00 | $10.00 | $3.60 |
-| B200 | 99 | 14 | $2.53 | $14.00 | $14.00 | $5.20 |
+| H100 | 167 | 14 | $1.35 | $8.94 | $10.00 | $3.15 |
+| H200 | 127 | 13 | $1.62 | $10.00 | $10.00 | $3.65 |
+| B200 | 98 | 14 | $2.53 | $14.00 | $14.00 | $5.22 |
 | A100 | 210 | 11 | $0.50 | $3.05 | $3.72 | $1.03 |
-| RTX 4090 | 73 | 10 | $0.16 | $0.51 | $0.65 | $0.32 |
-| RTX 5090 | 41 | 8 | $0.25 | $0.65 | $0.70 | $0.55 |
-| L40S | 82 | 14 | $0.50 | $3.50 | $3.50 | $0.88 |
+| RTX 4090 | 72 | 10 | $0.16 | $0.55 | $0.64 | $0.29 |
+| RTX 5090 | 46 | 8 | $0.25 | $0.65 | $0.65 | $0.53 |
+| L40S | 82 | 14 | $0.50 | $3.50 | $3.50 | $0.82 |
 | L4 | 67 | 7 | $0.10 | $0.68 | $0.80 | $0.45 |
 
 Medians include both on-demand and Spot offers unless a column says otherwise. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
@@ -81,4 +81,4 @@ For current prices between snapshots, use the public API: `GET https://tensorfar
 - Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances.
 - Storage, taxes and egress fees are not included unless explicitly listed on TensorFare; a lower GPU rate is not always the lowest landed cost.
 - Data is provided for research and comparison. Please link to [TensorFare](https://tensorfare.com) when you use it.
-- Update cadence: snapshots are refreshed on GitHub periodically; `generated_at` and `updated_at` show exact times.
+- Update cadence: snapshots are refreshed daily via GitHub Actions; `generated_at` and `updated_at` show exact times.

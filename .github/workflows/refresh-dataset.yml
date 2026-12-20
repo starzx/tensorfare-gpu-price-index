@@ -1,0 +1,31 @@
+name: Refresh GPU price snapshot
+
+on:
+  schedule:
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch latest public prices and regenerate files
+        run: node scripts/update-dataset.mjs
+      - name: Commit snapshot if changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json data/latest.csv README.md docs/index.html
+          git commit -m "Refresh GPU price snapshot ($(date -u +%Y-%m-%d))"
+          git push
