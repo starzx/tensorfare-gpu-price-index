@@ -3,7 +3,7 @@
   "description": "Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour.",
   "source": "https://tensorfare.com/gpu-list",
   "dataset_url": "https://tensorfare.com/api/prices",
-  "generated_at": "2026-12-20T21:10:49.844Z",
+  "generated_at": "2026-12-20T21:11:34.564Z",
   "last_price_updated_at": "2026-12-20T20:17:01.000Z",
   "summary": {
     "offers": 2689,
