@@ -2,7 +2,9 @@
 
 A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU per hour** and published by [TensorFare](https://tensorfare.com).
 
+- **Dataset page:** https://starzx.github.io/tensorfare-gpu-price-index/
 - **Live comparison:** https://tensorfare.com/gpu-list
+- **H100 price analysis:** https://tensorfare.com/blog/h100-price-per-hour-2026
 - **Methodology:** https://tensorfare.com/methodology
 - **Cost calculator:** https://tensorfare.com/tools/calculator
 - **JSON API:** https://tensorfare.com/api/prices
