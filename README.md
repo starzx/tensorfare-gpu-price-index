@@ -1,0 +1,82 @@
+# Cloud GPU Price Index — Open Dataset
+
+A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU per hour** and published by [TensorFare](https://tensorfare.com).
+
+- **Live comparison:** https://tensorfare.com/gpu-list
+- **Methodology:** https://tensorfare.com/methodology
+- **Cost calculator:** https://tensorfare.com/tools/calculator
+- **JSON API:** https://tensorfare.com/api/prices
+
+## Latest snapshot
+
+**Snapshot:** 2026-12-20 · **Offers:** 2,723 · **Providers:** 25 · **GPU models:** 148 · **Platform × location pairs:** 385
+
+| GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
+|---|---:|---:|---:|---:|---:|---:|
+| H100 | 171 | 14 | $1.35 | $8.94 | $10.00 | $3.15 |
+| H200 | 131 | 13 | $1.62 | $10.00 | $10.00 | $3.60 |
+| B200 | 99 | 14 | $2.53 | $14.00 | $14.00 | $5.20 |
+| A100 | 210 | 11 | $0.50 | $3.05 | $3.72 | $1.03 |
+| RTX 4090 | 73 | 10 | $0.16 | $0.51 | $0.65 | $0.32 |
+| RTX 5090 | 41 | 8 | $0.25 | $0.65 | $0.70 | $0.55 |
+| L40S | 82 | 14 | $0.50 | $3.50 | $3.50 | $0.88 |
+| L4 | 67 | 7 | $0.10 | $0.68 | $0.80 | $0.45 |
+
+Medians include both on-demand and Spot offers unless a column says otherwise. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
+
+## Files
+
+- [`data/latest.json`](data/latest.json) — full snapshot: summary, per-model stats and every offer.
+- [`data/latest.csv`](data/latest.csv) — flat table of offers for spreadsheets, SQL and notebooks.
+
+### Field overview
+
+| Field | Description |
+|---|---|
+| `offer_id` | TensorFare offer identifier |
+| `model` | Canonical GPU model name |
+| `provider_model_name` | Model name as listed by the provider |
+| `platform` / `platform_label` | Provider slug and display name |
+| `price_usd_per_gpu_hour` | Public list price in USD per GPU-hour |
+| `pricing_type` / `spot` | On-demand or Spot / interruptible offer |
+| `gpu_count` | GPUs represented by the offer; price is normalized per GPU |
+| `gpu_memory_gb` | Memory per GPU, when listed |
+| `gpu_vendor` | GPU vendor (e.g. NVIDIA) |
+| `cpu_cores` / `system_memory` / `disk_space` | Host specs, when listed |
+| `location` | Provider region or location label |
+| `availability_status` | Availability state reported by the provider |
+| `updated_at` | Time the price was last observed (UTC) |
+
+## Quick start
+
+```js
+// Node.js 18+
+const res = await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json');
+const data = await res.json();
+const h100 = data.offers.filter(o => o.model === 'H100' && !o.spot);
+console.log(data.summary, h100.slice(0, 5));
+```
+
+```sql
+-- DuckDB / SQLite after downloading data/latest.csv
+SELECT model,
+       COUNT(*) AS offers,
+       ROUND(MIN(price_usd_per_gpu_hour), 2) AS min_price,
+       ROUND(AVG(price_usd_per_gpu_hour), 2) AS avg_price
+FROM 'latest.csv'
+WHERE spot = 0
+GROUP BY model
+ORDER BY offers DESC
+LIMIT 10;
+```
+
+### Live API
+
+For current prices between snapshots, use the public API: `GET https://tensorfare.com/api/prices?limit=500&offset=0` (max 500 rows per request). See https://tensorfare.com/api-docs for parameters and terms.
+
+## Notes
+
+- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances.
+- Storage, taxes and egress fees are not included unless explicitly listed on TensorFare; a lower GPU rate is not always the lowest landed cost.
+- Data is provided for research and comparison. Please link to [TensorFare](https://tensorfare.com) when you use it.
+- Update cadence: snapshots are refreshed on GitHub periodically; `generated_at` and `updated_at` show exact times.
