@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cloud GPU Price Index — Open Dataset (USD per GPU-hour) | TensorFare</title>
-<meta name="description" content="Open dataset of public cloud GPU prices in USD per GPU-hour: daily snapshot of 2,700 listings across 25 providers, with H100, H200, B200, A100 and RTX price stats.">
+<meta name="description" content="Open dataset of public cloud GPU prices in USD per GPU-hour: daily snapshot of 2,803 listings across 39 providers, with H100, H200, B200, A100 and RTX price stats.">
 <link rel="canonical" href="https://starzx.github.io/tensorfare-gpu-price-index/">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5edf7;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 main{max-width:920px;margin:0 auto;padding:40px 20px 64px}a{color:#86efac}h1{font-size:2rem;line-height:1.2;margin:0 0 12px}h2{margin-top:36px;font-size:1.35rem}p{color:#c7d2e1}.lead{font-size:1.08rem}.stats{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.stat{flex:1 1 150px;background:#111c30;border:1px solid #22314a;border-radius:12px;padding:14px}.stat b{display:block;font-size:1.5rem;color:#86efac}.stat span{font-size:.85rem;color:#94a3b8}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.95rem}th,td{padding:9px 10px;border-bottom:1px solid #22314a;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#94a3b8;font-weight:600}code{background:#111c30;padding:2px 6px;border-radius:5px;font-size:.9em}.card{background:#111c30;border:1px solid #22314a;border-radius:12px;padding:18px;margin:18px 0}footer{margin-top:40px;color:#94a3b8;font-size:.88rem}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Dataset","name":"TensorFare Cloud GPU Price Index","description":"Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour, covering H100, H200, B200, A100, RTX 4090, RTX 5090, L40S and 149 GPU models across 25 providers.","url":"https://starzx.github.io/tensorfare-gpu-price-index/","sameAs":"https://github.com/starzx/tensorfare-gpu-price-index","isBasedOn":"https://tensorfare.com/gpu-list","license":"https://creativecommons.org/licenses/by/4.0/","creator":{"@type":"Organization","name":"TensorFare","url":"https://tensorfare.com"},"dateModified":"2026-12-23","temporalCoverage":"2026-12-23","keywords":["GPU pricing","cloud GPU","H100 price","A100 price","B200 price","Spot instances","open dataset"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv"}]}
+{"@context":"https://schema.org","@type":"Dataset","name":"TensorFare Cloud GPU Price Index","description":"Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour, covering H100, H200, B200, A100, RTX 4090, RTX 5090, L40S and 152 GPU models across 39 providers.","url":"https://starzx.github.io/tensorfare-gpu-price-index/","sameAs":"https://github.com/starzx/tensorfare-gpu-price-index","isBasedOn":"https://tensorfare.com/gpu-list","license":"https://creativecommons.org/licenses/by/4.0/","creator":{"@type":"Organization","name":"TensorFare","url":"https://tensorfare.com"},"dateModified":"2026-12-24","temporalCoverage":"2026-12-24","keywords":["GPU pricing","cloud GPU","H100 price","A100 price","B200 price","Spot instances","open dataset"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv"}]}
 </script>
 </head>
 <body>
@@ -20,26 +20,26 @@ main{max-width:920px;margin:0 auto;padding:40px 20px 64px}a{color:#86efac}h1{fon
 <h1>Cloud GPU Price Index — Open Dataset</h1>
 <p class="lead">A daily snapshot of public cloud GPU list prices, normalized to USD per GPU per hour. Built for researchers, developers and procurement teams comparing H100, H200, B200, A100 and consumer GPUs.</p>
 <div class="stats">
-<div class="stat"><b>2,700</b><span>public offers</span></div>
-<div class="stat"><b>25</b><span>platforms</span></div>
-<div class="stat"><b>149</b><span>GPU models</span></div>
-<div class="stat"><b>169</b><span>H100 quotes</span></div>
+<div class="stat"><b>2,803</b><span>public offers</span></div>
+<div class="stat"><b>39</b><span>platforms</span></div>
+<div class="stat"><b>152</b><span>GPU models</span></div>
+<div class="stat"><b>179</b><span>H100 quotes</span></div>
 </div>
 <h2>H100 and flagship GPU prices</h2>
 <table>
 <thead><tr><th>GPU model</th><th>Offers</th><th>Min $/GPU/h</th><th>Median $/GPU/h</th><th>On-demand median</th><th>Spot median</th></tr></thead>
 <tbody>
-<tr><td>H100</td><td>169</td><td>$1.35</td><td>$8.94</td><td>$10.00</td><td>$3.07</td></tr>
-<tr><td>H200</td><td>129</td><td>$1.73</td><td>$10.00</td><td>$10.00</td><td>$3.19</td></tr>
-<tr><td>B200</td><td>99</td><td>$2.53</td><td>$14.00</td><td>$14.00</td><td>$5.06</td></tr>
-<tr><td>A100</td><td>211</td><td>$0.53</td><td>$3.05</td><td>$3.70</td><td>$1.06</td></tr>
-<tr><td>RTX 4090</td><td>68</td><td>$0.16</td><td>$1.14</td><td>$1.38</td><td>$0.36</td></tr>
-<tr><td>RTX 5090</td><td>40</td><td>$0.25</td><td>$0.65</td><td>$0.69</td><td>$0.51</td></tr>
-<tr><td>L40S</td><td>82</td><td>$0.51</td><td>$3.50</td><td>$3.50</td><td>$0.69</td></tr>
-<tr><td>L4</td><td>67</td><td>$0.10</td><td>$0.68</td><td>$0.80</td><td>$0.46</td></tr>
+<tr><td>H100</td><td>179</td><td>$1.35</td><td>$8.26</td><td>$10.00</td><td>$3.05</td></tr>
+<tr><td>H200</td><td>134</td><td>$1.76</td><td>$10.00</td><td>$10.00</td><td>$3.22</td></tr>
+<tr><td>B200</td><td>99</td><td>$2.53</td><td>$14.00</td><td>$14.00</td><td>$5.20</td></tr>
+<tr><td>A100</td><td>215</td><td>$0.53</td><td>$3.05</td><td>$3.61</td><td>$1.02</td></tr>
+<tr><td>RTX 4090</td><td>79</td><td>$0.16</td><td>$0.60</td><td>$0.70</td><td>$0.22</td></tr>
+<tr><td>RTX 5090</td><td>50</td><td>$0.25</td><td>$0.65</td><td>$0.69</td><td>$0.53</td></tr>
+<tr><td>L40S</td><td>92</td><td>$0.50</td><td>$2.29</td><td>$3.50</td><td>$0.60</td></tr>
+<tr><td>L4</td><td>72</td><td>$0.11</td><td>$0.71</td><td>$0.83</td><td>$0.46</td></tr>
 </tbody>
 </table>
-<p>Snapshot date: 2026-12-23. Spot instances can be reclaimed and availability can change at any time; confirm the final price and terms with the provider.</p>
+<p>Snapshot date: 2026-12-24. Spot instances can be reclaimed and availability can change at any time; confirm the final price and terms with the provider.</p>
 <h2>Download the data</h2>
 <div class="card">
 <p><a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv">Download latest.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json">Download latest.json</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index">View on GitHub</a></p>
@@ -55,7 +55,7 @@ main{max-width:920px;margin:0 auto;padding:40px 20px 64px}a{color:#86efac}h1{fon
 <li><a href="https://tensorfare.com/gpu-vs-api">Self-host GPU vs API break-even calculator</a></li>
 <li><a href="https://tensorfare.com/methodology">Methodology</a></li>
 </ul>
-<footer>Data published by <a href="https://tensorfare.com">TensorFare</a>. Free to use with attribution. Snapshot generated 2026-12-23; latest values are on the live price list.</footer>
+<footer>Data published by <a href="https://tensorfare.com">TensorFare</a>. Free to use with attribution. Snapshot generated 2026-12-24; latest values are on the live price list.</footer>
 </main>
 </body>
 </html>
