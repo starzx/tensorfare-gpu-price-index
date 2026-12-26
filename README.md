@@ -11,18 +11,18 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 
 ## Latest snapshot
 
-**Snapshot:** 2026-12-25 · **Offers:** 2,726 · **Providers:** 39 · **GPU models:** 149 · **Platform × location pairs:** 412
+**Snapshot:** 2026-12-26 · **Offers:** 2,810 · **Providers:** 39 · **GPU models:** 153 · **Platform × location pairs:** 412
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
-| H100 | 180 | 23 | $1.35 | $8.26 | $10.00 | $3.03 |
-| H200 | 138 | 17 | $1.79 | $10.00 | $10.00 | $3.19 |
-| B200 | 95 | 14 | $2.53 | $14.00 | $14.00 | $5.34 |
-| A100 | 215 | 15 | $0.53 | $3.05 | $3.61 | $0.99 |
-| RTX 4090 | 66 | 15 | $0.16 | $1.14 | $1.38 | $0.25 |
-| RTX 5090 | 57 | 12 | $0.25 | $0.68 | $0.70 | $0.51 |
-| L40S | 85 | 20 | $0.38 | $3.50 | $3.50 | $0.73 |
-| L4 | 71 | 9 | $0.11 | $0.71 | $0.83 | $0.46 |
+| H100 | 178 | 23 | $1.14 | $8.35 | $10.00 | $3.04 |
+| H200 | 132 | 17 | $1.83 | $10.00 | $10.00 | $3.19 |
+| B200 | 98 | 14 | $2.53 | $14.00 | $14.00 | $5.33 |
+| A100 | 215 | 15 | $0.53 | $3.05 | $3.61 | $0.98 |
+| RTX 4090 | 72 | 15 | $0.16 | $0.78 | $1.14 | $0.37 |
+| RTX 5090 | 50 | 12 | $0.25 | $0.65 | $0.68 | $0.51 |
+| L40S | 93 | 21 | $0.38 | $2.28 | $3.50 | $0.67 |
+| L4 | 73 | 10 | $0.11 | $0.70 | $0.82 | $0.46 |
 
 Medians include both on-demand and Spot offers unless a column says otherwise. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
 
