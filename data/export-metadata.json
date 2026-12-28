@@ -3,11 +3,11 @@
   "dataset_name": "TensorFare Cloud GPU Price Index",
   "version": "2026-12",
   "snapshot_date": "2026-12-28",
-  "export_time": "2026-12-28T11:26:18.992Z",
-  "generated_at": "2026-12-28T11:26:18.992Z",
+  "export_time": "2026-12-28T14:41:22.403Z",
+  "generated_at": "2026-12-28T14:41:22.403Z",
   "source_api": "https://tensorfare.com/api/prices",
   "script": "scripts/update-dataset.mjs",
-  "script_commit": "963661a8250dcb9633b430d64676f4cdff29ea39",
+  "script_commit": "840cc875668875f75155ee2ea85ccbaf5fc0b286",
   "filters": {
     "latest.csv": {
       "freshness_status": "all (live and stale)"
@@ -17,30 +17,30 @@
     }
   },
   "counts": {
-    "total_offers": 3018,
-    "live_offers": 2213,
+    "total_offers": 3030,
+    "live_offers": 2225,
     "stale_offers": 805,
     "freshness_status": {
-      "live": 2213,
+      "live": 2225,
       "stale": 805
     }
   },
   "freshness_definition": "freshness_status is the collector freshness state at export time. live means observed by a live-collection path at export time, not a guarantee that the offer is currently available or that its price is unchanged.",
   "files": {
     "latest.json": {
-      "rows": 3018,
-      "bytes": 2739583,
-      "sha256": "34c914c66e7dda7a635ee27496979765af917b5d937baf75d8742c0612cc6471"
+      "rows": 3030,
+      "bytes": 2750083,
+      "sha256": "d9810ea23ba2b862f172154a21ea4eee2c691d3ded6adb7c3bb146389afb7c7c"
     },
     "latest.csv": {
-      "rows": 3018,
-      "bytes": 542549,
-      "sha256": "4165e292d826d3fd7dccbecd74ab112aedacfde5d0a1f264d95f494854970254"
+      "rows": 3030,
+      "bytes": 544347,
+      "sha256": "a6e20886b12c52466d586f471a96d4afef20dbd562f0be2bc5374215aaa63051"
     },
     "latest-live.csv": {
-      "rows": 2213,
-      "bytes": 402230,
-      "sha256": "5866e442e16d943689c3abeaaa5b6cf2c9961c887d3e701324852de4d8231a2a"
+      "rows": 2225,
+      "bytes": 404029,
+      "sha256": "272ccab5f8c969268d7d4f44b48064a34655a0ff836005ec0fbb68af27bbb1ee"
     }
   }
 }

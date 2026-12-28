@@ -16,19 +16,19 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 
 ## Latest snapshot
 
-**Snapshot:** 2026-12-28 · **Version:** 2026-12 · **Offers:** 3,018 (2,213 live, 805 stale) · **Providers:** 48 · **GPU models:** 158 · **Platform × location pairs:** 421
+**Snapshot:** 2026-12-28 · **Version:** 2026-12 · **Offers:** 3,030 (2,225 live, 805 stale) · **Providers:** 48 · **GPU models:** 153 · **Platform × location pairs:** 424
 
 Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Snapshot counts above describe this export only and change as providers and listings change.
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
-| H100 | 191 | 27 | $1.33 | $7.11 | $10.00 | $3.05 |
-| H200 | 146 | 25 | $1.93 | $10.00 | $10.00 | $3.28 |
-| B200 | 104 | 18 | $2.53 | $14.00 | $14.00 | $5.31 |
+| H100 | 188 | 27 | $1.35 | $7.33 | $10.00 | $3.05 |
+| H200 | 147 | 25 | $1.93 | $10.00 | $10.00 | $3.19 |
+| B200 | 103 | 18 | $2.53 | $14.00 | $14.00 | $5.31 |
 | A100 | 215 | 15 | $0.54 | $3.05 | $3.61 | $0.98 |
-| RTX 4090 | 75 | 16 | $0.16 | $0.79 | $1.14 | $0.36 |
-| RTX 5090 | 50 | 13 | $0.25 | $0.69 | $0.71 | $0.51 |
-| L40S | 96 | 28 | $0.48 | $2.17 | $3.38 | $0.69 |
+| RTX 4090 | 82 | 16 | $0.16 | $0.60 | $0.63 | $0.34 |
+| RTX 5090 | 53 | 13 | $0.25 | $0.65 | $0.70 | $0.55 |
+| L40S | 98 | 28 | $0.48 | $2.04 | $2.79 | $0.69 |
 | L4 | 76 | 13 | $0.11 | $0.71 | $0.83 | $0.46 |
 
 Medians include both on-demand and Spot offers unless a column says otherwise, and the table above includes live and stale offers. For live-only analysis use [`data/latest-live.csv`](data/latest-live.csv) or filter `freshness_status = 'live'`. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
@@ -40,7 +40,6 @@ Medians include both on-demand and Spot offers unless a column says otherwise, a
 - [`data/latest-live.csv`](data/latest-live.csv) — live-only subset exported with `freshness_status = 'live'`; use this as the standard input for live-snapshot research.
 - [`data/export-metadata.json`](data/export-metadata.json) — export timestamp, filters, counts, script commit and SHA-256 checksums.
 - [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) — complete field definitions for the top-level JSON, offers and CSV.
-- [`DATA_CARD.md`](DATA_CARD.md) — dataset card: snapshot scope, freshness semantics, limitations, license scope and citation.
 - [`CHANGELOG.md`](CHANGELOG.md) — dataset versions and notable schema/content changes.
 
 ### Field overview
