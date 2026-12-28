@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it using these metadata."
+type: dataset
+title: "TensorFare Cloud GPU Price Index"
+abstract: "A daily snapshot of public cloud GPU list prices, normalized to USD per GPU per hour, with on-demand and Spot pricing by GPU model, provider, region and billing mode."
+authors:
+  - name: "TensorFare"
+    website: "https://tensorfare.com"
+repository-code: "https://github.com/starzx/tensorfare-gpu-price-index"
+url: "https://starzx.github.io/tensorfare-gpu-price-index/"
+license: CC-BY-4.0
+keywords:
+  - GPU pricing
+  - cloud GPU
+  - H100
+  - H200
+  - B200
+  - A100
+  - Spot instances
+  - open dataset
+version: 1.0.0
+date-released: 2026-12-28

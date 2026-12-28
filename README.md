@@ -8,21 +8,25 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 - **Methodology:** https://tensorfare.com/methodology
 - **Cost calculator:** https://tensorfare.com/tools/calculator
 - **JSON API:** https://tensorfare.com/api/prices
+- **API docs:** https://tensorfare.com/api-docs
+- **MCP endpoint (for AI agents):** https://tensorfare.com/mcp
+- **Press kit:** https://tensorfare.com/press
+- **License:** [CC BY 4.0](LICENSE) · **Citation:** [`CITATION.cff`](CITATION.cff)
 
 ## Latest snapshot
 
-**Snapshot:** 2026-12-27 · **Offers:** 2,907 · **Providers:** 43 · **GPU models:** 156 · **Platform × location pairs:** 408
+**Snapshot:** 2026-12-28 · **Offers:** 3,018 · **Providers:** 48 · **GPU models:** 158 · **Platform × location pairs:** 421
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
-| H100 | 133 | 24 | $0.98 | $8.26 | $10.00 | $3.93 |
-| H200 | 140 | 20 | $1.87 | $10.00 | $10.00 | $3.19 |
-| B200 | 103 | 16 | $2.53 | $14.00 | $14.00 | $5.43 |
-| A100 | 213 | 15 | $0.52 | $3.05 | $3.54 | $1.00 |
-| RTX 4090 | 77 | 16 | $0.16 | $0.62 | $0.80 | $0.38 |
-| RTX 5090 | 52 | 13 | $0.25 | $0.65 | $0.70 | $0.51 |
-| L40S | 95 | 24 | $0.38 | $2.24 | $3.50 | $0.70 |
-| L4 | 78 | 13 | $0.11 | $0.70 | $0.82 | $0.46 |
+| H100 | 191 | 27 | $1.33 | $7.11 | $10.00 | $3.05 |
+| H200 | 146 | 25 | $1.93 | $10.00 | $10.00 | $3.28 |
+| B200 | 104 | 18 | $2.53 | $14.00 | $14.00 | $5.31 |
+| A100 | 215 | 15 | $0.54 | $3.05 | $3.61 | $0.98 |
+| RTX 4090 | 75 | 16 | $0.16 | $0.79 | $1.14 | $0.36 |
+| RTX 5090 | 50 | 13 | $0.25 | $0.69 | $0.71 | $0.51 |
+| L40S | 96 | 28 | $0.48 | $2.17 | $3.38 | $0.69 |
+| L4 | 76 | 13 | $0.11 | $0.71 | $0.83 | $0.46 |
 
 Medians include both on-demand and Spot offers unless a column says otherwise. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
 
@@ -76,9 +80,13 @@ LIMIT 10;
 
 For current prices between snapshots, use the public API: `GET https://tensorfare.com/api/prices?limit=500&offset=0` (max 500 rows per request). See https://tensorfare.com/api-docs for parameters and terms.
 
+### For AI agents (MCP)
+
+Connect any Streamable HTTP MCP client to `https://tensorfare.com/mcp` — no API key required. Available tools: `search_gpu_prices`, `get_price_index_summary` and `get_methodology`. See https://tensorfare.com/mcp for client configuration.
+
 ## Notes
 
 - Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances.
 - Storage, taxes and egress fees are not included unless explicitly listed on TensorFare; a lower GPU rate is not always the lowest landed cost.
-- Data is provided for research and comparison. Please link to [TensorFare](https://tensorfare.com) when you use it.
+- Data is provided for research and comparison under the CC BY 4.0 license. Please cite TensorFare (see `CITATION.cff`) and link to [TensorFare](https://tensorfare.com) when you use it.
 - Update cadence: snapshots are refreshed daily via GitHub Actions; `generated_at` and `updated_at` show exact times.
