@@ -2,6 +2,13 @@
 
 All notable changes to the TensorFare GPU Cloud Pricing Snapshot are documented here. The `version` field in `data/latest.json` uses `YYYY-MM`; Git tags/releases use `vYYYY.MM`.
 
+## 2026-12-28 — Data Card and citation metadata alignment
+
+- Added `DATA_CARD.md` covering snapshot scope, freshness semantics, limitations, license scope and citation; linked it from `README.md`.
+- Aligned `CITATION.cff` `version` to `"2026-12"` (matching the dataset snapshot version and Release `v2026.12`).
+- Updated `.zenodo.json` with `version`, live/stale description and license-scope notes. DOI remains pending until Zenodo publication.
+- No data files or schema changed in this documentation-only update.
+
 ## 2026-12-28 — Snapshot schema 1.1.0 (freshness + live-only export)
 
 - Added `freshness_status` (`live` / `stale`) and `snapshot_date` to every offer in `data/latest.json` and `data/latest.csv`; added `summary.live_offers` and `summary.stale_offers`.

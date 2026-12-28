@@ -1,6 +1,7 @@
 {
   "title": "TensorFare Cloud GPU Price Index",
-  "description": "Daily snapshot of public cloud GPU list prices, normalized to USD per GPU per hour. Includes on-demand and Spot offers by GPU model, provider, region and billing mode, plus per-model summary statistics.",
+  "version": "2026-12",
+  "description": "Daily snapshot of public cloud GPU list prices, normalized to USD per GPU per hour. Includes on-demand and Spot offers by GPU model, provider, region and billing mode, plus per-model summary statistics. latest.csv retains live and stale records; latest-live.csv is the live-only subset.",
   "creators": [
     {
       "name": "TensorFare"
@@ -36,5 +37,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "Prices are public list rates normalized to USD per GPU per hour. Verify final prices, fees and availability with the provider before purchasing. Published by TensorFare (https://tensorfare.com)."
+  "notes": "Prices are public list rates normalized to USD per GPU per hour. freshness_status live/stale reflects collector state at export time; live does not guarantee current availability or unchanged pricing. Verify final prices, fees and availability with the provider before purchasing. License scope: covers the TensorFare-compiled, standardized snapshot and documentation only; does not license third-party trademarks, logos, or original provider web pages. Published by TensorFare (https://tensorfare.com)."
 }

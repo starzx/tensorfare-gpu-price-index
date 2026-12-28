@@ -40,6 +40,7 @@ Medians include both on-demand and Spot offers unless a column says otherwise, a
 - [`data/latest-live.csv`](data/latest-live.csv) — live-only subset exported with `freshness_status = 'live'`; use this as the standard input for live-snapshot research.
 - [`data/export-metadata.json`](data/export-metadata.json) — export timestamp, filters, counts, script commit and SHA-256 checksums.
 - [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) — complete field definitions for the top-level JSON, offers and CSV.
+- [`DATA_CARD.md`](DATA_CARD.md) — dataset card: snapshot scope, freshness semantics, limitations, license scope and citation.
 - [`CHANGELOG.md`](CHANGELOG.md) — dataset versions and notable schema/content changes.
 
 ### Field overview
