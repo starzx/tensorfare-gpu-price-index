@@ -16,9 +16,9 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 
 ## Latest snapshot
 
-**Snapshot:** 2026-12-28 · **Version:** 2026-12 · **Offers:** 3,018 · **Providers:** 48 · **GPU models:** 158 · **Platform × location pairs:** 421
+**Snapshot:** 2026-12-28 · **Version:** 2026-12 · **Offers:** 3,018 (2,213 live, 805 stale) · **Providers:** 48 · **GPU models:** 158 · **Platform × location pairs:** 421
 
-Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Live counts above describe this snapshot only and change as providers and listings change.
+Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Snapshot counts above describe this export only and change as providers and listings change.
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
@@ -31,12 +31,14 @@ Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**.
 | L40S | 96 | 28 | $0.48 | $2.17 | $3.38 | $0.69 |
 | L4 | 76 | 13 | $0.11 | $0.71 | $0.83 | $0.46 |
 
-Medians include both on-demand and Spot offers unless a column says otherwise. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
+Medians include both on-demand and Spot offers unless a column says otherwise, and the table above includes live and stale offers. For live-only analysis use [`data/latest-live.csv`](data/latest-live.csv) or filter `freshness_status = 'live'`. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
 
 ## Files
 
-- [`data/latest.json`](data/latest.json) — full snapshot: summary, per-model stats and every offer.
-- [`data/latest.csv`](data/latest.csv) — flat table of offers for spreadsheets, SQL and notebooks.
+- [`data/latest.json`](data/latest.json) — full snapshot: summary, per-model stats and every offer (live and stale, with `freshness_status`).
+- [`data/latest.csv`](data/latest.csv) — flat table of all offers for spreadsheets, SQL and notebooks, including `freshness_status`.
+- [`data/latest-live.csv`](data/latest-live.csv) — live-only subset exported with `freshness_status = 'live'`; use this as the standard input for live-snapshot research.
+- [`data/export-metadata.json`](data/export-metadata.json) — export timestamp, filters, counts, script commit and SHA-256 checksums.
 - [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) — complete field definitions for the top-level JSON, offers and CSV.
 - [`CHANGELOG.md`](CHANGELOG.md) — dataset versions and notable schema/content changes.
 
@@ -47,11 +49,16 @@ See [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) for full definitions. Common fiel
 | Field | Description |
 |---|---|
 | `offer_id` | TensorFare offer identifier |
+| `snapshot_date` | UTC export date of this snapshot |
+| `freshness_status` | `live` or `stale` collector state at export time; `live` does not guarantee current availability or price |
 | `model` | Canonical GPU model name |
 | `provider_model_name` | Model name as listed by the provider |
 | `platform` / `platform_label` | Provider slug and display name |
 | `price_usd_per_gpu_hour` | USD-normalized public list price per single GPU-hour (converted when the provider quotes another currency or unit) |
-| `currency` / `billing_unit` | Currency and billing basis of the provider's original quote (for example `EUR`/`gpu_hour`, `CNY`/`server_hour`) |
+| `currency` / `original_price` / `original_unit` | Provider's original quote currency, amount and billing period |
+| `original_gpu_count` | GPU count in the provider's original quote |
+| `fx_rate_to_usd` / `fx_rate_date` / `fx_rate_source` | FX conversion rate, date and source when conversion to USD is used |
+| `billing_unit` | Provider's original billing basis (for example `gpu_hour`, `server_hour`, `server_month`) |
 | `pricing_type` / `spot` | On-demand or Spot / interruptible offer |
 | `gpu_count` | GPUs represented by the offer; price is normalized per GPU |
 | `gpu_memory_gb` | Memory per GPU, when listed |
@@ -65,19 +72,20 @@ See [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) for full definitions. Common fiel
 
 ```js
 // Node.js 18+
-const res = await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json');
-const data = await res.json();
-const h100 = data.offers.filter(o => o.model === 'H100' && !o.spot);
-console.log(data.summary, h100.slice(0, 5));
+const res = await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest-live.csv');
+const csv = await res.text(); // or use data/latest.json and filter freshness_status === 'live'
+const data = await (await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json')).json();
+const liveH100 = data.offers.filter(o => o.model === 'H100' && !o.spot && o.freshness_status === 'live');
+console.log(data.summary, liveH100.slice(0, 5));
 ```
 
 ```sql
--- DuckDB / SQLite after downloading data/latest.csv
+-- DuckDB / SQLite after downloading data/latest.csv or data/latest-live.csv
 SELECT model,
        COUNT(*) AS offers,
        ROUND(MIN(price_usd_per_gpu_hour), 2) AS min_price,
        ROUND(AVG(price_usd_per_gpu_hour), 2) AS avg_price
-FROM 'latest.csv'
+FROM 'latest-live.csv'
 WHERE spot = 0
 GROUP BY model
 ORDER BY offers DESC
@@ -94,8 +102,9 @@ Connect any Streamable HTTP MCP client to `https://tensorfare.com/mcp` — no AP
 
 ## Notes
 
-- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances. The `currency` and `billing_unit` fields preserve the provider's original quote currency and billing basis; `price_usd_per_gpu_hour` is the USD-normalized reference price.
+- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances. The `currency`, `original_price`, `original_unit`, `original_gpu_count`, `fx_rate_to_usd`, `fx_rate_date` and `fx_rate_source` fields preserve the provider's original quote and conversion details; `price_usd_per_gpu_hour` is the USD-normalized reference price.
+- `freshness_status` is the collector state at export time: `live` or `stale`. A `live` flag does not guarantee that the offer is still purchasable or that its price is unchanged when you read it; verify with the provider.
 - Storage, taxes and egress fees are not included unless explicitly listed on TensorFare; a lower GPU rate is not always the lowest landed cost.
 - **License scope:** CC BY 4.0 covers the TensorFare-compiled, standardized snapshot and documentation in this repository. It does not grant rights to third-party trademarks, logos, or original provider web pages; third-party source terms may also apply. Please cite TensorFare (see `CITATION.cff`, `LICENSE`) and link to [TensorFare](https://tensorfare.com) when you use it.
 - **Limitations:** prices and availability change; Spot capacity can be reclaimed; offers can differ by region, GPU memory, host configuration and minimum term. The dataset is provided without warranty — verify final pricing and terms with the provider.
-- Update cadence: snapshots are refreshed daily by `scripts/update-dataset.mjs` in the scheduled workflow; `generated_at` and `updated_at` show exact times.
+- Update cadence: snapshots are refreshed daily by `scripts/update-dataset.mjs` in the scheduled workflow; `generated_at` and `updated_at` show exact times, and `data/export-metadata.json` records filters, counts, script commit and checksums.
