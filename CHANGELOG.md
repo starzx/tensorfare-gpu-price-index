@@ -2,6 +2,16 @@
 
 All notable changes to the TensorFare GPU Cloud Pricing Snapshot are documented here. The `version` field in `data/latest.json` uses `YYYY-MM`; Git tags/releases use `vYYYY.MM`.
 
+## 2026-12-28 — Snapshot schema 1.1.0 (freshness + live-only export)
+
+- Added `freshness_status` (`live` / `stale`) and `snapshot_date` to every offer in `data/latest.json` and `data/latest.csv`; added `summary.live_offers` and `summary.stale_offers`.
+- Added `data/latest-live.csv`: live-only subset filtered at export time by `freshness_status = 'live'`; `data/latest.csv` remains the complete snapshot including stale offers.
+- Added `data/export-metadata.json` with export time, source API, script commit, filters, counts and SHA-256 checksums for `latest.json`, `latest.csv` and `latest-live.csv`.
+- Added original quote and FX fields to offers/CSV: `original_price`, `original_unit`, `original_gpu_count`, `fx_rate_to_usd`, `fx_rate_date`, `fx_rate_source`.
+- Updated `scripts/validate-dataset.mjs` to require freshness fields, verify `latest-live.csv` contains no stale rows, validate non-USD FX fields and check export metadata/checksums.
+- Added `scripts/test-dataset.mjs` regression check proving a stale row injected into `latest-live.csv` fails validation; wired into the refresh workflow.
+- Updated README, dataset card, data dictionary and workflow commit paths; clarified that `freshness_status=live` is an export-time collector state and does not guarantee current availability or price.
+
 ## 2026-12-28 — Version 2026-12
 
 - Formalized the snapshot version as `2026-12` (`version` field in `data/latest.json`).

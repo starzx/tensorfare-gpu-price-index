@@ -1,6 +1,8 @@
 // Refresh the public TensorFare Cloud GPU Price Index snapshot and generated pages.
 // Usage: node scripts/update-dataset.mjs
 import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +33,17 @@ for (const r of all) byId.set(r.id, r);
 const rows = [...byId.values()];
 if (rows.length < 500) throw new Error('too few rows: ' + rows.length);
 
+const generatedAt = new Date().toISOString();
+const snapshotDate = generatedAt.slice(0, 10);
+const datasetVersion = snapshotDate.slice(0, 7);
+
+const FRESHNESS_VALUES = new Set(['live', 'stale']);
+for (const r of rows) {
+    if (!FRESHNESS_VALUES.has(r.freshness_status)) {
+        throw new Error(`Unexpected freshness_status for offer ${r.id}: ${r.freshness_status}`);
+    }
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const median = (arr) => {
     const a = arr.filter(Number.isFinite).sort((x, y) => x - y);
@@ -47,9 +60,16 @@ const offers = rows.map((r) => ({
     platform_label: r.platform_label,
     price_usd_per_gpu_hour: round2(r.price),
     currency: r.currency || 'USD',
+    original_price: r.original_price == null ? null : Number(r.original_price),
+    original_unit: r.original_unit || '',
+    original_gpu_count: Number(r.original_gpu_count) || Number(r.gpu_count) || 1,
+    fx_rate_to_usd: r.fx_rate_to_usd == null ? null : Number(r.fx_rate_to_usd),
+    fx_rate_date: r.fx_rate_date || '',
+    fx_rate_source: r.fx_rate_source || '',
     billing_unit: r.billing_unit || 'gpu_hour',
     pricing_type: r.pricing_type || (Number(r.spot) === 1 ? 'spot' : 'on_demand'),
     spot: Number(r.spot) === 1,
+    freshness_status: r.freshness_status,
     gpu_count: Number(r.gpu_count) || 1,
     gpu_memory: r.gpu_memory || '',
     gpu_memory_gb: Number(r.gpu_memory_num) || null,
@@ -61,19 +81,24 @@ const offers = rows.map((r) => ({
     availability_status: r.availability_status || '',
     min_term_months: Number(r.min_term_months) || 0,
     updated_at: r.updated_at || '',
+    snapshot_date: snapshotDate,
 })).sort((a, b) =>
     a.model.localeCompare(b.model) ||
     a.price_usd_per_gpu_hour - b.price_usd_per_gpu_hour ||
     a.platform.localeCompare(b.platform)
 );
 
+const liveOffers = offers.filter((o) => o.freshness_status === 'live');
+const staleOffers = offers.filter((o) => o.freshness_status !== 'live');
+const freshnessCounts = {
+    live: liveOffers.length,
+    stale: staleOffers.length,
+};
+
 const lastUpdated = offers.map((o) => o.updated_at).filter(Boolean).sort().pop() || '';
 const providers = new Set(offers.map((o) => o.platform)).size;
 const models = new Set(offers.map((o) => o.model)).size;
 const regions = new Set(offers.map((o) => `${o.platform}|${o.location}`)).size;
-const generatedAt = new Date().toISOString();
-const snapshotDate = generatedAt.slice(0, 10);
-const datasetVersion = snapshotDate.slice(0, 7);
 
 const watchModels = ['H100', 'H200', 'B200', 'B300', 'A100', 'RTX 4090', 'RTX 5090', 'L40S', 'L4', 'RTX PRO 6000'];
 const modelStats = {};
@@ -105,11 +130,14 @@ for (const m of watchModels) {
 const dataset = {
     name: 'TensorFare Cloud GPU Price Index',
     version: datasetVersion,
+    snapshot_date: snapshotDate,
     description: 'Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour.',
     source: 'https://tensorfare.com/gpu-list',
     dataset_url: 'https://tensorfare.com/datasets/gpu-cloud-pricing',
     api_url: 'https://tensorfare.com/api/prices',
     mcp_url: 'https://tensorfare.com/mcp',
+    live_csv_url: 'https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest-live.csv',
+    export_metadata_url: 'https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/export-metadata.json',
     license: 'CC-BY-4.0',
     license_url: 'https://creativecommons.org/licenses/by/4.0/',
     license_scope: 'Covers the TensorFare-compiled, standardized snapshot and documentation only; does not license third-party trademarks, logos, or original provider web pages.',
@@ -117,6 +145,8 @@ const dataset = {
     last_price_updated_at: lastUpdated,
     summary: {
         offers: offers.length,
+        live_offers: liveOffers.length,
+        stale_offers: staleOffers.length,
         platforms: providers,
         models,
         platform_region_pairs: regions,
@@ -128,10 +158,14 @@ const dataset = {
         offer: 'One provider/model/region/billing-mode listing; prices are normalized to USD per single GPU per hour.',
         gpu_model: 'Canonical GPU model name after spelling variants are merged.',
         spot: 'Interruptible capacity, flagged separately from on-demand; availability can change at any time.',
+        freshness_status: 'Collector freshness state at export time: live or stale. live means observed by a live-collection path at export time; it is not a guarantee that the offer is still available or that the price is unchanged when read.',
+        snapshot_date: 'UTC date on which this snapshot was exported.',
     },
     notes: [
         'Prices are public list rates normalized to USD per GPU per hour; taxes, storage and egress are not included unless stated.',
         'Spot/interruptible offers are flagged separately; availability can change at any time.',
+        'latest.csv includes both live and stale offers, identified by freshness_status; latest-live.csv contains only offers with freshness_status=live at export time.',
+        'freshness_status=live describes the collector state at export time only; it does not guarantee the offer is currently purchasable, in stock or unchanged when you read it.',
         'Verify the final rate, fees and availability with the provider before purchasing.',
         'CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks, logos and original source pages are not licensed. Check source terms before reusing third-party content.',
     ],
@@ -147,15 +181,59 @@ const cols = [
     'gpu_count', 'gpu_memory', 'gpu_memory_gb', 'gpu_vendor', 'cpu_cores',
     'system_memory', 'disk_space', 'location', 'availability_status',
     'min_term_months', 'updated_at',
+    'snapshot_date', 'freshness_status', 'original_price', 'original_unit',
+    'original_gpu_count', 'fx_rate_to_usd', 'fx_rate_date', 'fx_rate_source',
 ];
 const escCsv = (v) => {
     const s = v === null || v === undefined ? '' : String(v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
-const csv = [cols.join(',')]
-    .concat(offers.map((o) => cols.map((c) => escCsv(o[c])).join(',')))
-    .join('\n') + '\n';
-fs.writeFileSync(path.join(DATA_DIR, 'latest.csv'), csv);
+const writeCsv = (filename, list) => {
+    const csv = [cols.join(',')]
+        .concat(list.map((o) => cols.map((c) => escCsv(o[c])).join(',')))
+        .join('\n') + '\n';
+    fs.writeFileSync(path.join(DATA_DIR, filename), csv);
+    return Buffer.from(csv, 'utf8');
+};
+const allCsvBuffer = writeCsv('latest.csv', offers);
+const liveCsvBuffer = writeCsv('latest-live.csv', liveOffers);
+const latestJsonBuffer = fs.readFileSync(path.join(DATA_DIR, 'latest.json'));
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+const scriptCommit = process.env.GITHUB_SHA || (() => {
+    try {
+        return execSync('git rev-parse HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch {
+        return 'unknown';
+    }
+})();
+const exportMetadata = {
+    schema_version: '1.1.0',
+    dataset_name: dataset.name,
+    version: datasetVersion,
+    snapshot_date: snapshotDate,
+    export_time: generatedAt,
+    generated_at: generatedAt,
+    source_api: API,
+    script: 'scripts/update-dataset.mjs',
+    script_commit: scriptCommit,
+    filters: {
+        'latest.csv': { freshness_status: 'all (live and stale)' },
+        'latest-live.csv': { freshness_status: 'live' },
+    },
+    counts: {
+        total_offers: offers.length,
+        live_offers: liveOffers.length,
+        stale_offers: staleOffers.length,
+        freshness_status: freshnessCounts,
+    },
+    freshness_definition: 'freshness_status is the collector freshness state at export time. live means observed by a live-collection path at export time, not a guarantee that the offer is currently available or that its price is unchanged.',
+    files: {
+        'latest.json': { rows: offers.length, bytes: latestJsonBuffer.length, sha256: sha256(latestJsonBuffer) },
+        'latest.csv': { rows: offers.length, bytes: allCsvBuffer.length, sha256: sha256(allCsvBuffer) },
+        'latest-live.csv': { rows: liveOffers.length, bytes: liveCsvBuffer.length, sha256: sha256(liveCsvBuffer) },
+    },
+};
+fs.writeFileSync(path.join(DATA_DIR, 'export-metadata.json'), JSON.stringify(exportMetadata, null, 2) + '\n');
 
 const escHtml = (s) => String(s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -188,20 +266,22 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 
 ## Latest snapshot
 
-**Snapshot:** ${snapshotDate} · **Version:** ${datasetVersion} · **Offers:** ${num(offers.length)} · **Providers:** ${providers} · **GPU models:** ${models} · **Platform × location pairs:** ${num(regions)}
+**Snapshot:** ${snapshotDate} · **Version:** ${datasetVersion} · **Offers:** ${num(offers.length)} (${num(liveOffers.length)} live, ${num(staleOffers.length)} stale) · **Providers:** ${providers} · **GPU models:** ${models} · **Platform × location pairs:** ${num(regions)}
 
-Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Live counts above describe this snapshot only and change as providers and listings change.
+Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Snapshot counts above describe this export only and change as providers and listings change.
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
 ${tableRows}
 
-Medians include both on-demand and Spot offers unless a column says otherwise. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
+Medians include both on-demand and Spot offers unless a column says otherwise, and the table above includes live and stale offers. For live-only analysis use [\`data/latest-live.csv\`](data/latest-live.csv) or filter \`freshness_status = 'live'\`. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
 
 ## Files
 
-- [\`data/latest.json\`](data/latest.json) — full snapshot: summary, per-model stats and every offer.
-- [\`data/latest.csv\`](data/latest.csv) — flat table of offers for spreadsheets, SQL and notebooks.
+- [\`data/latest.json\`](data/latest.json) — full snapshot: summary, per-model stats and every offer (live and stale, with \`freshness_status\`).
+- [\`data/latest.csv\`](data/latest.csv) — flat table of all offers for spreadsheets, SQL and notebooks, including \`freshness_status\`.
+- [\`data/latest-live.csv\`](data/latest-live.csv) — live-only subset exported with \`freshness_status = 'live'\`; use this as the standard input for live-snapshot research.
+- [\`data/export-metadata.json\`](data/export-metadata.json) — export timestamp, filters, counts, script commit and SHA-256 checksums.
 - [\`DATA_DICTIONARY.md\`](DATA_DICTIONARY.md) — complete field definitions for the top-level JSON, offers and CSV.
 - [\`CHANGELOG.md\`](CHANGELOG.md) — dataset versions and notable schema/content changes.
 
@@ -212,11 +292,16 @@ See [\`DATA_DICTIONARY.md\`](DATA_DICTIONARY.md) for full definitions. Common fi
 | Field | Description |
 |---|---|
 | \`offer_id\` | TensorFare offer identifier |
+| \`snapshot_date\` | UTC export date of this snapshot |
+| \`freshness_status\` | \`live\` or \`stale\` collector state at export time; \`live\` does not guarantee current availability or price |
 | \`model\` | Canonical GPU model name |
 | \`provider_model_name\` | Model name as listed by the provider |
 | \`platform\` / \`platform_label\` | Provider slug and display name |
 | \`price_usd_per_gpu_hour\` | USD-normalized public list price per single GPU-hour (converted when the provider quotes another currency or unit) |
-| \`currency\` / \`billing_unit\` | Currency and billing basis of the provider's original quote (for example \`EUR\`/\`gpu_hour\`, \`CNY\`/\`server_hour\`) |
+| \`currency\` / \`original_price\` / \`original_unit\` | Provider's original quote currency, amount and billing period |
+| \`original_gpu_count\` | GPU count in the provider's original quote |
+| \`fx_rate_to_usd\` / \`fx_rate_date\` / \`fx_rate_source\` | FX conversion rate, date and source when conversion to USD is used |
+| \`billing_unit\` | Provider's original billing basis (for example \`gpu_hour\`, \`server_hour\`, \`server_month\`) |
 | \`pricing_type\` / \`spot\` | On-demand or Spot / interruptible offer |
 | \`gpu_count\` | GPUs represented by the offer; price is normalized per GPU |
 | \`gpu_memory_gb\` | Memory per GPU, when listed |
@@ -230,19 +315,20 @@ See [\`DATA_DICTIONARY.md\`](DATA_DICTIONARY.md) for full definitions. Common fi
 
 \`\`\`js
 // Node.js 18+
-const res = await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json');
-const data = await res.json();
-const h100 = data.offers.filter(o => o.model === 'H100' && !o.spot);
-console.log(data.summary, h100.slice(0, 5));
+const res = await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest-live.csv');
+const csv = await res.text(); // or use data/latest.json and filter freshness_status === 'live'
+const data = await (await fetch('https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json')).json();
+const liveH100 = data.offers.filter(o => o.model === 'H100' && !o.spot && o.freshness_status === 'live');
+console.log(data.summary, liveH100.slice(0, 5));
 \`\`\`
 
 \`\`\`sql
--- DuckDB / SQLite after downloading data/latest.csv
+-- DuckDB / SQLite after downloading data/latest.csv or data/latest-live.csv
 SELECT model,
        COUNT(*) AS offers,
        ROUND(MIN(price_usd_per_gpu_hour), 2) AS min_price,
        ROUND(AVG(price_usd_per_gpu_hour), 2) AS avg_price
-FROM 'latest.csv'
+FROM 'latest-live.csv'
 WHERE spot = 0
 GROUP BY model
 ORDER BY offers DESC
@@ -259,11 +345,12 @@ Connect any Streamable HTTP MCP client to \`https://tensorfare.com/mcp\` — no 
 
 ## Notes
 
-- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances. The \`currency\` and \`billing_unit\` fields preserve the provider's original quote currency and billing basis; \`price_usd_per_gpu_hour\` is the USD-normalized reference price.
+- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances. The \`currency\`, \`original_price\`, \`original_unit\`, \`original_gpu_count\`, \`fx_rate_to_usd\`, \`fx_rate_date\` and \`fx_rate_source\` fields preserve the provider's original quote and conversion details; \`price_usd_per_gpu_hour\` is the USD-normalized reference price.
+- \`freshness_status\` is the collector state at export time: \`live\` or \`stale\`. A \`live\` flag does not guarantee that the offer is still purchasable or that its price is unchanged when you read it; verify with the provider.
 - Storage, taxes and egress fees are not included unless explicitly listed on TensorFare; a lower GPU rate is not always the lowest landed cost.
 - **License scope:** CC BY 4.0 covers the TensorFare-compiled, standardized snapshot and documentation in this repository. It does not grant rights to third-party trademarks, logos, or original provider web pages; third-party source terms may also apply. Please cite TensorFare (see \`CITATION.cff\`, \`LICENSE\`) and link to [TensorFare](https://tensorfare.com) when you use it.
 - **Limitations:** prices and availability change; Spot capacity can be reclaimed; offers can differ by region, GPU memory, host configuration and minimum term. The dataset is provided without warranty — verify final pricing and terms with the provider.
-- Update cadence: snapshots are refreshed daily by \`scripts/update-dataset.mjs\` in the scheduled workflow; \`generated_at\` and \`updated_at\` show exact times.
+- Update cadence: snapshots are refreshed daily by \`scripts/update-dataset.mjs\` in the scheduled workflow; \`generated_at\` and \`updated_at\` show exact times, and \`data/export-metadata.json\` records filters, counts, script commit and checksums.
 `;
 fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
 
@@ -272,8 +359,6 @@ const docsRows = readmeModels.map((m) => {
     if (!s) return '';
     return `<tr><td>${escHtml(m)}</td><td>${num(s.offers)}</td><td>${usd(s.min_usd_per_gpu_hour)}</td><td>${usd(s.median_usd_per_gpu_hour)}</td><td>${usd(s.on_demand?.median)}</td><td>${usd(s.spot?.median)}</td></tr>`;
 }).filter(Boolean).join('\n');
-const h100 = modelStats.H100;
-const h100Count = h100 ? h100.offers : 0;
 const pagesTitle = 'Cloud GPU Price Index — Open Dataset (USD per GPU-hour) | TensorFare';
 const pagesDesc = `Open dataset of public cloud GPU prices in USD per GPU-hour: daily snapshot of ${num(offers.length)} listings across ${providers} providers, with H100, H200, B200, A100 and RTX price stats.`;
 const jsonLd = {
@@ -296,6 +381,8 @@ const jsonLd = {
     distribution: [
         { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: 'https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json' },
         { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv' },
+        { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest-live.csv' },
+        { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: 'https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/export-metadata.json' },
     ],
 };
 const docsHtml = `<!doctype html>
@@ -321,9 +408,10 @@ ${JSON.stringify(jsonLd)}
 <p class="lead">A daily snapshot of public cloud GPU list prices, normalized to USD per GPU per hour. Built for researchers, developers and procurement teams comparing H100, H200, B200, A100 and consumer GPUs.</p>
 <div class="stats">
 <div class="stat"><b>${num(offers.length)}</b><span>public offers</span></div>
+<div class="stat"><b>${num(liveOffers.length)}</b><span>live offers</span></div>
+<div class="stat"><b>${num(staleOffers.length)}</b><span>stale offers</span></div>
 <div class="stat"><b>${providers}</b><span>platforms</span></div>
 <div class="stat"><b>${models}</b><span>GPU models</span></div>
-<div class="stat"><b>${num(h100Count)}</b><span>H100 quotes</span></div>
 </div>
 <h2>H100 and flagship GPU prices</h2>
 <table>
@@ -332,11 +420,11 @@ ${JSON.stringify(jsonLd)}
 ${docsRows}
 </tbody>
 </table>
-<p>Snapshot date: ${snapshotDate}. Spot instances can be reclaimed and availability can change at any time; confirm the final price and terms with the provider.</p>
+<p>Snapshot date: ${snapshotDate}. <code>freshness_status</code> records the collector state at export time only: a <code>live</code> flag does not guarantee the offer is still available or the price is unchanged when you read it. Spot instances can be reclaimed; confirm the final price and terms with the provider.</p>
 <h2>Download the data</h2>
 <div class="card">
-<p><a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv">Download latest.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json">Download latest.json</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index">View on GitHub</a> · <a href="https://tensorfare.com/datasets/gpu-cloud-pricing">Dataset page</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/DATA_DICTIONARY.md">Data dictionary</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">Citation</a></p>
-<p>Fields include <code>model</code>, <code>platform_label</code>, <code>price_usd_per_gpu_hour</code>, <code>spot</code>, <code>gpu_memory_gb</code>, <code>location</code> and <code>updated_at</code>. Prices are public list rates; storage, taxes and egress are not included unless noted. CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks and source pages are not licensed.</p>
+<p><a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest-live.csv">Download latest-live.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv">Download latest.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json">Download latest.json</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/export-metadata.json">Download export-metadata.json</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index">View on GitHub</a> · <a href="https://tensorfare.com/datasets/gpu-cloud-pricing">Dataset page</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/DATA_DICTIONARY.md">Data dictionary</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">Citation</a></p>
+<p><code>latest.csv</code> keeps all offers with <code>freshness_status</code> (<code>live</code> or <code>stale</code>); <code>latest-live.csv</code> contains only <code>live</code> offers at export time and is the standard input for live-snapshot research. Fields include <code>snapshot_date</code>, <code>freshness_status</code>, <code>model</code>, <code>platform_label</code>, <code>price_usd_per_gpu_hour</code>, <code>currency</code>, <code>original_price</code>, <code>fx_rate_to_usd</code>, <code>spot</code>, <code>gpu_memory_gb</code>, <code>location</code> and <code>updated_at</code>. Prices are public list rates; storage, taxes and egress are not included unless noted. CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks and source pages are not licensed.</p>
 </div>
 <h2>Live prices and analysis</h2>
 <ul>
@@ -358,5 +446,5 @@ ${docsRows}
 `;
 fs.writeFileSync(path.join(ROOT, 'docs', 'index.html'), docsHtml);
 
-console.log('TOTAL', offers.length, 'lastUpdated', lastUpdated, 'generated', generatedAt);
+console.log('TOTAL', offers.length, 'LIVE', liveOffers.length, 'STALE', staleOffers.length, 'lastUpdated', lastUpdated, 'generated', generatedAt);
 console.log(JSON.stringify(dataset.summary, null, 2));

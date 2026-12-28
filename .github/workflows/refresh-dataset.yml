@@ -20,6 +20,8 @@ jobs:
         run: node scripts/update-dataset.mjs
       - name: Validate dataset snapshot
         run: node scripts/validate-dataset.mjs
+      - name: Run dataset validator regression checks
+        run: node scripts/test-dataset.mjs
       - name: Commit snapshot if changed
         run: |
           if git diff --quiet; then
@@ -28,6 +30,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json data/latest.csv README.md docs/index.html
+          git add data/latest.json data/latest.csv data/latest-live.csv data/export-metadata.json README.md docs/index.html
           git commit -m "Refresh GPU price snapshot ($(date -u +%Y-%m-%d))"
           git push
