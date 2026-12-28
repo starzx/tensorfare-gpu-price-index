@@ -18,6 +18,8 @@ jobs:
           node-version: '20'
       - name: Fetch latest public prices and regenerate files
         run: node scripts/update-dataset.mjs
+      - name: Validate dataset snapshot
+        run: node scripts/validate-dataset.mjs
       - name: Commit snapshot if changed
         run: |
           if git diff --quiet; then

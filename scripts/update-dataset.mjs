@@ -73,6 +73,7 @@ const models = new Set(offers.map((o) => o.model)).size;
 const regions = new Set(offers.map((o) => `${o.platform}|${o.location}`)).size;
 const generatedAt = new Date().toISOString();
 const snapshotDate = generatedAt.slice(0, 10);
+const datasetVersion = snapshotDate.slice(0, 7);
 
 const watchModels = ['H100', 'H200', 'B200', 'B300', 'A100', 'RTX 4090', 'RTX 5090', 'L40S', 'L4', 'RTX PRO 6000'];
 const modelStats = {};
@@ -103,11 +104,15 @@ for (const m of watchModels) {
 
 const dataset = {
     name: 'TensorFare Cloud GPU Price Index',
+    version: datasetVersion,
     description: 'Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour.',
     source: 'https://tensorfare.com/gpu-list',
-    dataset_url: 'https://tensorfare.com/api/prices',
+    dataset_url: 'https://tensorfare.com/datasets/gpu-cloud-pricing',
+    api_url: 'https://tensorfare.com/api/prices',
     mcp_url: 'https://tensorfare.com/mcp',
     license: 'CC-BY-4.0',
+    license_url: 'https://creativecommons.org/licenses/by/4.0/',
+    license_scope: 'Covers the TensorFare-compiled, standardized snapshot and documentation only; does not license third-party trademarks, logos, or original provider web pages.',
     generated_at: generatedAt,
     last_price_updated_at: lastUpdated,
     summary: {
@@ -118,11 +123,17 @@ const dataset = {
         spot_offers: offers.filter((o) => o.spot).length,
         on_demand_offers: offers.filter((o) => !o.spot).length,
     },
+    definitions: {
+        provider: 'A distinct cloud GPU platform represented in the snapshot (counted from offer.platform).',
+        offer: 'One provider/model/region/billing-mode listing; prices are normalized to USD per single GPU per hour.',
+        gpu_model: 'Canonical GPU model name after spelling variants are merged.',
+        spot: 'Interruptible capacity, flagged separately from on-demand; availability can change at any time.',
+    },
     notes: [
-        'Prices are public list rates normalized to USD per GPU per hour.',
+        'Prices are public list rates normalized to USD per GPU per hour; taxes, storage and egress are not included unless stated.',
         'Spot/interruptible offers are flagged separately; availability can change at any time.',
         'Verify the final rate, fees and availability with the provider before purchasing.',
-        'Data is provided for research and comparison; attribution to TensorFare (https://tensorfare.com) is appreciated.',
+        'CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks, logos and original source pages are not licensed. Check source terms before reusing third-party content.',
     ],
     model_stats: modelStats,
     offers,
@@ -163,7 +174,8 @@ const readme = `# Cloud GPU Price Index — Open Dataset
 
 A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU per hour** and published by [TensorFare](https://tensorfare.com).
 
-- **Dataset page:** https://starzx.github.io/tensorfare-gpu-price-index/
+- **Dataset page:** https://tensorfare.com/datasets/gpu-cloud-pricing
+- **Dataset card:** https://starzx.github.io/tensorfare-gpu-price-index/
 - **Live comparison:** https://tensorfare.com/gpu-list
 - **H100 price analysis:** https://tensorfare.com/blog/h100-price-per-hour-2026
 - **Methodology:** https://tensorfare.com/methodology
@@ -172,11 +184,13 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 - **API docs:** https://tensorfare.com/api-docs
 - **MCP endpoint (for AI agents):** https://tensorfare.com/mcp
 - **Press kit:** https://tensorfare.com/press
-- **License:** [CC BY 4.0](LICENSE) · **Citation:** [\`CITATION.cff\`](CITATION.cff)
+- **License:** [CC BY 4.0](LICENSE) · **Citation:** [\`CITATION.cff\`](CITATION.cff) · **Changelog:** [\`CHANGELOG.md\`](CHANGELOG.md)
 
 ## Latest snapshot
 
-**Snapshot:** ${snapshotDate} · **Offers:** ${num(offers.length)} · **Providers:** ${providers} · **GPU models:** ${models} · **Platform × location pairs:** ${num(regions)}
+**Snapshot:** ${snapshotDate} · **Version:** ${datasetVersion} · **Offers:** ${num(offers.length)} · **Providers:** ${providers} · **GPU models:** ${models} · **Platform × location pairs:** ${num(regions)}
+
+Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Live counts above describe this snapshot only and change as providers and listings change.
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
@@ -188,8 +202,12 @@ Medians include both on-demand and Spot offers unless a column says otherwise. S
 
 - [\`data/latest.json\`](data/latest.json) — full snapshot: summary, per-model stats and every offer.
 - [\`data/latest.csv\`](data/latest.csv) — flat table of offers for spreadsheets, SQL and notebooks.
+- [\`DATA_DICTIONARY.md\`](DATA_DICTIONARY.md) — complete field definitions for the top-level JSON, offers and CSV.
+- [\`CHANGELOG.md\`](CHANGELOG.md) — dataset versions and notable schema/content changes.
 
 ### Field overview
+
+See [\`DATA_DICTIONARY.md\`](DATA_DICTIONARY.md) for full definitions. Common fields:
 
 | Field | Description |
 |---|---|
@@ -197,7 +215,8 @@ Medians include both on-demand and Spot offers unless a column says otherwise. S
 | \`model\` | Canonical GPU model name |
 | \`provider_model_name\` | Model name as listed by the provider |
 | \`platform\` / \`platform_label\` | Provider slug and display name |
-| \`price_usd_per_gpu_hour\` | Public list price in USD per GPU-hour |
+| \`price_usd_per_gpu_hour\` | USD-normalized public list price per single GPU-hour (converted when the provider quotes another currency or unit) |
+| \`currency\` / \`billing_unit\` | Currency and billing basis of the provider's original quote (for example \`EUR\`/\`gpu_hour\`, \`CNY\`/\`server_hour\`) |
 | \`pricing_type\` / \`spot\` | On-demand or Spot / interruptible offer |
 | \`gpu_count\` | GPUs represented by the offer; price is normalized per GPU |
 | \`gpu_memory_gb\` | Memory per GPU, when listed |
@@ -240,10 +259,11 @@ Connect any Streamable HTTP MCP client to \`https://tensorfare.com/mcp\` — no 
 
 ## Notes
 
-- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances.
+- Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances. The \`currency\` and \`billing_unit\` fields preserve the provider's original quote currency and billing basis; \`price_usd_per_gpu_hour\` is the USD-normalized reference price.
 - Storage, taxes and egress fees are not included unless explicitly listed on TensorFare; a lower GPU rate is not always the lowest landed cost.
-- Data is provided for research and comparison under the CC BY 4.0 license. Please cite TensorFare (see \`CITATION.cff\`) and link to [TensorFare](https://tensorfare.com) when you use it.
-- Update cadence: snapshots are refreshed daily via GitHub Actions; \`generated_at\` and \`updated_at\` show exact times.
+- **License scope:** CC BY 4.0 covers the TensorFare-compiled, standardized snapshot and documentation in this repository. It does not grant rights to third-party trademarks, logos, or original provider web pages; third-party source terms may also apply. Please cite TensorFare (see \`CITATION.cff\`, \`LICENSE\`) and link to [TensorFare](https://tensorfare.com) when you use it.
+- **Limitations:** prices and availability change; Spot capacity can be reclaimed; offers can differ by region, GPU memory, host configuration and minimum term. The dataset is provided without warranty — verify final pricing and terms with the provider.
+- Update cadence: snapshots are refreshed daily by \`scripts/update-dataset.mjs\` in the scheduled workflow; \`generated_at\` and \`updated_at\` show exact times.
 `;
 fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
 
@@ -260,14 +280,16 @@ const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: 'TensorFare Cloud GPU Price Index',
-    description: `Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour, covering H100, H200, B200, A100, RTX 4090, RTX 5090, L40S and ${models} GPU models across ${providers} providers.`,
+    description: `Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour, covering H100, H200, B200, A100, RTX 4090, RTX 5090, L40S and ${models} GPU models across ${providers} providers. CC BY 4.0 covers the TensorFare-compiled standardized snapshot only.`,
     url: 'https://starzx.github.io/tensorfare-gpu-price-index/',
-    sameAs: 'https://github.com/starzx/tensorfare-gpu-price-index',
+    sameAs: ['https://github.com/starzx/tensorfare-gpu-price-index', 'https://tensorfare.com/datasets/gpu-cloud-pricing'],
     isBasedOn: 'https://tensorfare.com/gpu-list',
+    version: datasetVersion,
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
     citation: 'https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff',
     creator: { '@type': 'Organization', name: 'TensorFare', url: 'https://tensorfare.com' },
+    publisher: { '@type': 'Organization', name: 'TensorFare', url: 'https://tensorfare.com' },
     dateModified: snapshotDate,
     temporalCoverage: snapshotDate,
     keywords: ['GPU pricing', 'cloud GPU', 'H100 price', 'A100 price', 'B200 price', 'Spot instances', 'open dataset'],
@@ -313,8 +335,8 @@ ${docsRows}
 <p>Snapshot date: ${snapshotDate}. Spot instances can be reclaimed and availability can change at any time; confirm the final price and terms with the provider.</p>
 <h2>Download the data</h2>
 <div class="card">
-<p><a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv">Download latest.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json">Download latest.json</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index">View on GitHub</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">Citation</a></p>
-<p>Fields include <code>model</code>, <code>platform_label</code>, <code>price_usd_per_gpu_hour</code>, <code>spot</code>, <code>gpu_memory_gb</code>, <code>location</code> and <code>updated_at</code>. Prices are public list rates; storage, taxes and egress are not included unless noted.</p>
+<p><a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv">Download latest.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json">Download latest.json</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index">View on GitHub</a> · <a href="https://tensorfare.com/datasets/gpu-cloud-pricing">Dataset page</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/DATA_DICTIONARY.md">Data dictionary</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">Citation</a></p>
+<p>Fields include <code>model</code>, <code>platform_label</code>, <code>price_usd_per_gpu_hour</code>, <code>spot</code>, <code>gpu_memory_gb</code>, <code>location</code> and <code>updated_at</code>. Prices are public list rates; storage, taxes and egress are not included unless noted. CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks and source pages are not licensed.</p>
 </div>
 <h2>Live prices and analysis</h2>
 <ul>
@@ -327,8 +349,9 @@ ${docsRows}
 <li><a href="https://tensorfare.com/mcp">MCP endpoint for AI agents</a> (<code>https://tensorfare.com/mcp</code>, no API key)</li>
 <li><a href="https://tensorfare.com/api-docs">Public API documentation</a></li>
 <li><a href="https://tensorfare.com/methodology">Methodology</a></li>
+<li><a href="https://tensorfare.com/datasets/gpu-cloud-pricing">Dataset landing page, license scope and citation guidance</a></li>
 </ul>
-<footer>Data published by <a href="https://tensorfare.com">TensorFare</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite via <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">CITATION.cff</a>. Snapshot generated ${snapshotDate}; latest values are on the live price list.</footer>
+<footer>Data published by <a href="https://tensorfare.com">TensorFare</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (TensorFare-compiled snapshot only; third-party trademarks and source pages excluded); cite via <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">CITATION.cff</a>. Snapshot ${snapshotDate} (version ${datasetVersion}); latest values are on the live price list.</footer>
 </main>
 </body>
 </html>

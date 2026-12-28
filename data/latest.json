@@ -1,11 +1,15 @@
 {
   "name": "TensorFare Cloud GPU Price Index",
+  "version": "2026-12",
   "description": "Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour.",
   "source": "https://tensorfare.com/gpu-list",
-  "dataset_url": "https://tensorfare.com/api/prices",
+  "dataset_url": "https://tensorfare.com/datasets/gpu-cloud-pricing",
+  "api_url": "https://tensorfare.com/api/prices",
   "mcp_url": "https://tensorfare.com/mcp",
   "license": "CC-BY-4.0",
-  "generated_at": "2026-12-28T08:53:40.499Z",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "license_scope": "Covers the TensorFare-compiled, standardized snapshot and documentation only; does not license third-party trademarks, logos, or original provider web pages.",
+  "generated_at": "2026-12-28T09:25:26.257Z",
   "last_price_updated_at": "2026-12-28T08:17:01.000Z",
   "summary": {
     "offers": 3018,
@@ -15,11 +19,17 @@
     "spot_offers": 690,
     "on_demand_offers": 2328
   },
+  "definitions": {
+    "provider": "A distinct cloud GPU platform represented in the snapshot (counted from offer.platform).",
+    "offer": "One provider/model/region/billing-mode listing; prices are normalized to USD per single GPU per hour.",
+    "gpu_model": "Canonical GPU model name after spelling variants are merged.",
+    "spot": "Interruptible capacity, flagged separately from on-demand; availability can change at any time."
+  },
   "notes": [
-    "Prices are public list rates normalized to USD per GPU per hour.",
+    "Prices are public list rates normalized to USD per GPU per hour; taxes, storage and egress are not included unless stated.",
     "Spot/interruptible offers are flagged separately; availability can change at any time.",
     "Verify the final rate, fees and availability with the provider before purchasing.",
-    "Data is provided for research and comparison; attribution to TensorFare (https://tensorfare.com) is appreciated."
+    "CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks, logos and original source pages are not licensed. Check source terms before reusing third-party content."
   ],
   "model_stats": {
     "H100": {
