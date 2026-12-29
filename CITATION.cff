@@ -8,6 +8,7 @@ authors:
     website: "https://tensorfare.com"
 repository-code: "https://github.com/starzx/tensorfare-gpu-price-index"
 url: "https://starzx.github.io/tensorfare-gpu-price-index/"
+doi: "10.5281/zenodo.25735442"
 license: CC-BY-4.0
 keywords:
   - GPU pricing

@@ -13,6 +13,7 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 - **MCP endpoint (for AI agents):** https://tensorfare.com/mcp
 - **Press kit:** https://tensorfare.com/press
 - **License:** [CC BY 4.0](LICENSE) · **Citation:** [`CITATION.cff`](CITATION.cff) · **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
+- **DOI (version 2026-12):** https://doi.org/10.5281/zenodo.25735442 · **Concept DOI (all versions):** https://doi.org/10.5281/zenodo.25735441
 
 ## Latest snapshot
 
@@ -99,6 +100,14 @@ For current prices between snapshots, use the public API: `GET https://tensorfar
 ### For AI agents (MCP)
 
 Connect any Streamable HTTP MCP client to `https://tensorfare.com/mcp` — no API key required. Available tools: `search_gpu_prices`, `get_price_index_summary` and `get_methodology`. See https://tensorfare.com/mcp for client configuration.
+
+## Citation
+
+If you use version 2026-12, cite the Zenodo archive:
+
+> TensorFare. (2026). *TensorFare Cloud GPU Price Index* (Version 2026-12) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25735442
+
+The concept DOI https://doi.org/10.5281/zenodo.25735441 always resolves to the latest version. Machine-readable metadata is in [CITATION.cff](CITATION.cff); the CC BY 4.0 attribution and change-notice requirements still apply.
 
 ## Notes
 

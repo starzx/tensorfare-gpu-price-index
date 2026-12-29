@@ -2,6 +2,12 @@
 
 All notable changes to the TensorFare GPU Cloud Pricing Snapshot are documented here. The `version` field in `data/latest.json` uses `YYYY-MM`; Git tags/releases use `vYYYY.MM`.
 
+## 2026-12-29 — Zenodo archive and DOI
+
+- Published version `2026-12` to Zenodo: version DOI `10.5281/zenodo.25735442`, concept DOI `10.5281/zenodo.25735441`.
+- Added the DOI to `CITATION.cff`, `DATA_CARD.md`, `README.md`, `docs/index.html` and the README/pages generator in `scripts/update-dataset.mjs`.
+- No data files or schema changed in this metadata-only update.
+
 ## 2026-12-28 — Data Card and citation metadata alignment
 
 - Added `DATA_CARD.md` covering snapshot scope, freshness semantics, limitations, license scope and citation; linked it from `README.md`.

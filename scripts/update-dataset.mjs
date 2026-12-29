@@ -12,6 +12,12 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const API = process.env.TENSORFARE_API || 'https://tensorfare.com/api/prices';
 const PAGE = 500;
+const ZENODO_RECORDS = {
+    '2026-12': {
+        versionDoi: '10.5281/zenodo.25735442',
+        conceptDoi: '10.5281/zenodo.25735441',
+    },
+};
 const all = [];
 let offset = 0;
 for (let i = 0; i < 20; i++) {
@@ -36,6 +42,12 @@ if (rows.length < 500) throw new Error('too few rows: ' + rows.length);
 const generatedAt = new Date().toISOString();
 const snapshotDate = generatedAt.slice(0, 10);
 const datasetVersion = snapshotDate.slice(0, 7);
+const zenodoRecord = ZENODO_RECORDS[datasetVersion] || null;
+const zenodoVersionDoiUrl = zenodoRecord ? `https://doi.org/${zenodoRecord.versionDoi}` : null;
+const zenodoConceptDoiUrl = zenodoRecord ? `https://doi.org/${zenodoRecord.conceptDoi}` : null;
+const readmeDoiLine = zenodoRecord
+    ? `- **DOI (version ${datasetVersion}):** ${zenodoVersionDoiUrl} · **Concept DOI (all versions):** ${zenodoConceptDoiUrl}`
+    : '- **DOI:** Not yet assigned for this snapshot';
 
 const FRESHNESS_VALUES = new Set(['live', 'stale']);
 for (const r of rows) {
@@ -263,6 +275,7 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 - **MCP endpoint (for AI agents):** https://tensorfare.com/mcp
 - **Press kit:** https://tensorfare.com/press
 - **License:** [CC BY 4.0](LICENSE) · **Citation:** [\`CITATION.cff\`](CITATION.cff) · **Changelog:** [\`CHANGELOG.md\`](CHANGELOG.md)
+${readmeDoiLine}
 
 ## Latest snapshot
 
@@ -343,6 +356,12 @@ For current prices between snapshots, use the public API: \`GET https://tensorfa
 
 Connect any Streamable HTTP MCP client to \`https://tensorfare.com/mcp\` — no API key required. Available tools: \`search_gpu_prices\`, \`get_price_index_summary\` and \`get_methodology\`. See https://tensorfare.com/mcp for client configuration.
 
+## Citation
+
+${zenodoRecord
+    ? `If you use version ${datasetVersion}, cite the Zenodo archive:\n\n> TensorFare. (${snapshotDate.slice(0, 4)}). *TensorFare Cloud GPU Price Index* (Version ${datasetVersion}) [Data set]. Zenodo. ${zenodoVersionDoiUrl}\n\nThe concept DOI ${zenodoConceptDoiUrl} always resolves to the latest version. Machine-readable metadata is in [CITATION.cff](CITATION.cff); the CC BY 4.0 attribution and change-notice requirements still apply.`
+    : `This snapshot does not have a Zenodo DOI yet. Cite the versioned GitHub Release and [CITATION.cff](CITATION.cff) until a DOI is assigned.`}
+
 ## Notes
 
 - Prices are public list rates shown by cloud GPU providers and marketplaces, normalized to USD per GPU-hour where the provider quotes multi-GPU instances. The \`currency\`, \`original_price\`, \`original_unit\`, \`original_gpu_count\`, \`fx_rate_to_usd\`, \`fx_rate_date\` and \`fx_rate_source\` fields preserve the provider's original quote and conversion details; \`price_usd_per_gpu_hour\` is the USD-normalized reference price.
@@ -361,18 +380,24 @@ const docsRows = readmeModels.map((m) => {
 }).filter(Boolean).join('\n');
 const pagesTitle = 'Cloud GPU Price Index — Open Dataset (USD per GPU-hour) | TensorFare';
 const pagesDesc = `Open dataset of public cloud GPU prices in USD per GPU-hour: daily snapshot of ${num(offers.length)} listings across ${providers} providers, with H100, H200, B200, A100 and RTX price stats.`;
+const docsSameAs = ['https://github.com/starzx/tensorfare-gpu-price-index', 'https://tensorfare.com/datasets/gpu-cloud-pricing'];
+if (zenodoVersionDoiUrl) docsSameAs.push(zenodoVersionDoiUrl);
+const docsCitation = zenodoVersionDoiUrl
+    ? `TensorFare. (${snapshotDate.slice(0, 4)}). TensorFare Cloud GPU Price Index (Version ${datasetVersion}) [Data set]. Zenodo. ${zenodoVersionDoiUrl}`
+    : 'https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff';
 const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: 'TensorFare Cloud GPU Price Index',
     description: `Daily snapshot of public cloud GPU list prices normalized to USD per GPU per hour, covering H100, H200, B200, A100, RTX 4090, RTX 5090, L40S and ${models} GPU models across ${providers} providers. CC BY 4.0 covers the TensorFare-compiled standardized snapshot only.`,
     url: 'https://starzx.github.io/tensorfare-gpu-price-index/',
-    sameAs: ['https://github.com/starzx/tensorfare-gpu-price-index', 'https://tensorfare.com/datasets/gpu-cloud-pricing'],
+    sameAs: docsSameAs,
+    ...(zenodoVersionDoiUrl ? { identifier: zenodoVersionDoiUrl } : {}),
     isBasedOn: 'https://tensorfare.com/gpu-list',
     version: datasetVersion,
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
-    citation: 'https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff',
+    citation: docsCitation,
     creator: { '@type': 'Organization', name: 'TensorFare', url: 'https://tensorfare.com' },
     publisher: { '@type': 'Organization', name: 'TensorFare', url: 'https://tensorfare.com' },
     dateModified: snapshotDate,
@@ -423,6 +448,7 @@ ${docsRows}
 <p>Snapshot date: ${snapshotDate}. <code>freshness_status</code> records the collector state at export time only: a <code>live</code> flag does not guarantee the offer is still available or the price is unchanged when you read it. Spot instances can be reclaimed; confirm the final price and terms with the provider.</p>
 <h2>Download the data</h2>
 <div class="card">
+${zenodoRecord ? `<p><strong>DOI (version ${datasetVersion}):</strong> <a href="${zenodoVersionDoiUrl}">${zenodoRecord.versionDoi}</a> · <strong>Concept DOI (all versions):</strong> <a href="${zenodoConceptDoiUrl}">${zenodoRecord.conceptDoi}</a></p>` : ''}
 <p><a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest-live.csv">Download latest-live.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.csv">Download latest.csv</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/latest.json">Download latest.json</a> · <a href="https://raw.githubusercontent.com/starzx/tensorfare-gpu-price-index/main/data/export-metadata.json">Download export-metadata.json</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index">View on GitHub</a> · <a href="https://tensorfare.com/datasets/gpu-cloud-pricing">Dataset page</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/DATA_DICTIONARY.md">Data dictionary</a> · <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">Citation</a></p>
 <p><code>latest.csv</code> keeps all offers with <code>freshness_status</code> (<code>live</code> or <code>stale</code>); <code>latest-live.csv</code> contains only <code>live</code> offers at export time and is the standard input for live-snapshot research. Fields include <code>snapshot_date</code>, <code>freshness_status</code>, <code>model</code>, <code>platform_label</code>, <code>price_usd_per_gpu_hour</code>, <code>currency</code>, <code>original_price</code>, <code>fx_rate_to_usd</code>, <code>spot</code>, <code>gpu_memory_gb</code>, <code>location</code> and <code>updated_at</code>. Prices are public list rates; storage, taxes and egress are not included unless noted. CC BY 4.0 covers the TensorFare-compiled snapshot only; third-party trademarks and source pages are not licensed.</p>
 </div>
@@ -439,7 +465,7 @@ ${docsRows}
 <li><a href="https://tensorfare.com/methodology">Methodology</a></li>
 <li><a href="https://tensorfare.com/datasets/gpu-cloud-pricing">Dataset landing page, license scope and citation guidance</a></li>
 </ul>
-<footer>Data published by <a href="https://tensorfare.com">TensorFare</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (TensorFare-compiled snapshot only; third-party trademarks and source pages excluded); cite via <a href="https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff">CITATION.cff</a>. Snapshot ${snapshotDate} (version ${datasetVersion}); latest values are on the live price list.</footer>
+<footer>Data published by <a href="https://tensorfare.com">TensorFare</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (TensorFare-compiled snapshot only; third-party trademarks and source pages excluded); cite via <a href="${zenodoVersionDoiUrl || 'https://github.com/starzx/tensorfare-gpu-price-index/blob/main/CITATION.cff'}">${zenodoRecord ? `DOI ${zenodoRecord.versionDoi}` : 'CITATION.cff'}</a>. Snapshot ${snapshotDate} (version ${datasetVersion}); latest values are on the live price list.</footer>
 </main>
 </body>
 </html>

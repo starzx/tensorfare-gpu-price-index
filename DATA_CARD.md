@@ -11,7 +11,9 @@
 - **Repository:** https://github.com/starzx/tensorfare-gpu-price-index
 - **Release:** https://github.com/starzx/tensorfare-gpu-price-index/releases/tag/v2026.12
 - **License:** CC BY 4.0 (see `LICENSE`)
-- **DOI:** Pending Zenodo publication. Do not cite a DOI until it is assigned.
+- **DOI (version 2026-12):** [10.5281/zenodo.25735442](https://doi.org/10.5281/zenodo.25735442)
+- **Concept DOI (all versions):** [10.5281/zenodo.25735441](https://doi.org/10.5281/zenodo.25735441)
+- **Zenodo record:** https://zenodo.org/records/25735442
 
 ## What is in this version
 
@@ -54,8 +56,8 @@ Stable coverage claim for static brand copy: **20+ cloud platforms and 140+ GPU 
 
 ## Citation
 
-Until a Zenodo DOI is assigned, cite the versioned GitHub Release:
+Cite the Zenodo archive for version 2026-12:
 
-> TensorFare. (2026). *TensorFare Cloud GPU Price Index* (Version 2026-12) [Data set]. https://github.com/starzx/tensorfare-gpu-price-index/releases/tag/v2026.12
+> TensorFare. (2026). *TensorFare Cloud GPU Price Index* (Version 2026-12) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25735442
 
-After Zenodo publication, use the DOI citation in `CITATION.cff` / the Zenodo record and keep the CC BY 4.0 attribution and change notice.
+The concept DOI https://doi.org/10.5281/zenodo.25735441 always resolves to the latest version. Machine-readable metadata is in `CITATION.cff`; keep the CC BY 4.0 attribution and change-notice requirements when reusing the snapshot.
