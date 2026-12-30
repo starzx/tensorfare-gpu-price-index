@@ -2,12 +2,12 @@
   "schema_version": "1.1.0",
   "dataset_name": "TensorFare Cloud GPU Price Index",
   "version": "2026-12",
-  "snapshot_date": "2026-12-29",
-  "export_time": "2026-12-29T13:48:58.167Z",
-  "generated_at": "2026-12-29T13:48:58.167Z",
+  "snapshot_date": "2026-12-30",
+  "export_time": "2026-12-30T13:00:38.137Z",
+  "generated_at": "2026-12-30T13:00:38.137Z",
   "source_api": "https://tensorfare.com/api/prices",
   "script": "scripts/update-dataset.mjs",
-  "script_commit": "1ee9c04157fb8cb9744daee4c22947639e8a04f6",
+  "script_commit": "baa5a7e6c4335e027efb5eb495bf359a61e98e61",
   "filters": {
     "latest.csv": {
       "freshness_status": "all (live and stale)"
@@ -17,30 +17,30 @@
     }
   },
   "counts": {
-    "total_offers": 3027,
-    "live_offers": 2221,
+    "total_offers": 3118,
+    "live_offers": 2312,
     "stale_offers": 806,
     "freshness_status": {
-      "live": 2221,
+      "live": 2312,
       "stale": 806
     }
   },
   "freshness_definition": "freshness_status is the collector freshness state at export time. live means observed by a live-collection path at export time, not a guarantee that the offer is currently available or that its price is unchanged.",
   "files": {
     "latest.json": {
-      "rows": 3027,
-      "bytes": 2747673,
-      "sha256": "b661575cfcf88b394f7d35ebdf510782a971360ce5a230680672deae354d925b"
+      "rows": 3118,
+      "bytes": 2833862,
+      "sha256": "5ac2a8f07a69a7efb077022180b28bb5d65854fd184222c7bb38cc476ce44a04"
     },
     "latest.csv": {
-      "rows": 3027,
-      "bytes": 544135,
-      "sha256": "af05c15f0565402b516f39fb319ccc1ff87052a8617abb7922c91fb96af25e11"
+      "rows": 3118,
+      "bytes": 564268,
+      "sha256": "2f2a148d149aaa234f00362086a121500fb4a6ad383db971a789d35c9c3c7a88"
     },
     "latest-live.csv": {
-      "rows": 2221,
-      "bytes": 403641,
-      "sha256": "36d57873288f1160f10c7e462db91b7ed9466e4bab084376edff5c5c0af20309"
+      "rows": 2312,
+      "bytes": 423797,
+      "sha256": "fd8efd65427ec209e45e84abec0d8c9cc03d98c9f8ddc6aab5262cf684afe8b3"
     }
   }
 }
