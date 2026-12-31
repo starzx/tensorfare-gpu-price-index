@@ -2,12 +2,12 @@
   "schema_version": "1.1.0",
   "dataset_name": "TensorFare Cloud GPU Price Index",
   "version": "2026-12",
-  "snapshot_date": "2026-12-30",
-  "export_time": "2026-12-30T13:00:38.137Z",
-  "generated_at": "2026-12-30T13:00:38.137Z",
+  "snapshot_date": "2026-12-31",
+  "export_time": "2026-12-31T13:21:35.841Z",
+  "generated_at": "2026-12-31T13:21:35.841Z",
   "source_api": "https://tensorfare.com/api/prices",
   "script": "scripts/update-dataset.mjs",
-  "script_commit": "baa5a7e6c4335e027efb5eb495bf359a61e98e61",
+  "script_commit": "46bd470004bb97803fec28cbf0474fe63b2db100",
   "filters": {
     "latest.csv": {
       "freshness_status": "all (live and stale)"
@@ -17,30 +17,30 @@
     }
   },
   "counts": {
-    "total_offers": 3118,
-    "live_offers": 2312,
+    "total_offers": 3225,
+    "live_offers": 2419,
     "stale_offers": 806,
     "freshness_status": {
-      "live": 2312,
+      "live": 2419,
       "stale": 806
     }
   },
   "freshness_definition": "freshness_status is the collector freshness state at export time. live means observed by a live-collection path at export time, not a guarantee that the offer is currently available or that its price is unchanged.",
   "files": {
     "latest.json": {
-      "rows": 3118,
-      "bytes": 2833862,
-      "sha256": "5ac2a8f07a69a7efb077022180b28bb5d65854fd184222c7bb38cc476ce44a04"
+      "rows": 3225,
+      "bytes": 2930801,
+      "sha256": "bd8b37333338dfb4e94d87cfb3397d98266309d7e3d7fa595cee04b8d7eeab2e"
     },
     "latest.csv": {
-      "rows": 3118,
-      "bytes": 564268,
-      "sha256": "2f2a148d149aaa234f00362086a121500fb4a6ad383db971a789d35c9c3c7a88"
+      "rows": 3225,
+      "bytes": 583652,
+      "sha256": "fc62554bbb1bc920729e2ac1fd2e3056a6c84d5651b1d074f406ea5cd9001777"
     },
     "latest-live.csv": {
-      "rows": 2312,
-      "bytes": 423797,
-      "sha256": "fd8efd65427ec209e45e84abec0d8c9cc03d98c9f8ddc6aab5262cf684afe8b3"
+      "rows": 2419,
+      "bytes": 443175,
+      "sha256": "681fd05afbdc9a396b1895c7788bb42c0699a90cccf03954c2574ad18319fe60"
     }
   }
 }

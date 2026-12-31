@@ -17,20 +17,20 @@ A daily snapshot of public cloud GPU list prices, normalized to **USD per GPU pe
 
 ## Latest snapshot
 
-**Snapshot:** 2026-12-30 · **Version:** 2026-12 · **Offers:** 3,118 (2,312 live, 806 stale) · **Providers:** 49 · **GPU models:** 156 · **Platform × location pairs:** 465
+**Snapshot:** 2026-12-31 · **Version:** 2026-12 · **Offers:** 3,225 (2,419 live, 806 stale) · **Providers:** 49 · **GPU models:** 161 · **Platform × location pairs:** 478
 
 Stable coverage across the dataset: **20+ cloud platforms and 140+ GPU models**. Snapshot counts above describe this export only and change as providers and listings change.
 
 | GPU model | Offers | Platforms | Min $/GPU/h | Median $/GPU/h | On-demand median | Spot median |
 |---|---:|---:|---:|---:|---:|---:|
-| H100 | 192 | 28 | $1.35 | $6.89 | $10.00 | $3.05 |
-| H200 | 153 | 26 | $2.00 | $9.89 | $10.00 | $3.18 |
-| B200 | 103 | 19 | $2.53 | $14.00 | $14.00 | $5.40 |
-| A100 | 215 | 15 | $0.55 | $3.05 | $3.61 | $0.98 |
-| RTX 4090 | 87 | 17 | $0.16 | $0.54 | $0.62 | $0.30 |
-| RTX 5090 | 51 | 14 | $0.25 | $0.68 | $0.69 | $0.50 |
-| L40S | 97 | 29 | $0.38 | $2.10 | $3.23 | $0.68 |
-| L4 | 75 | 13 | $0.11 | $0.71 | $0.84 | $0.46 |
+| H100 | 191 | 28 | $1.35 | $6.90 | $10.00 | $3.08 |
+| H200 | 152 | 26 | $2.05 | $9.95 | $10.00 | $3.19 |
+| B200 | 104 | 19 | $2.53 | $14.00 | $14.00 | $5.34 |
+| A100 | 216 | 15 | $0.56 | $3.05 | $3.54 | $0.98 |
+| RTX 4090 | 92 | 17 | $0.16 | $0.62 | $0.77 | $0.36 |
+| RTX 5090 | 51 | 14 | $0.25 | $0.72 | $0.75 | $0.51 |
+| L40S | 101 | 29 | $0.46 | $1.96 | $2.29 | $0.68 |
+| L4 | 79 | 14 | $0.11 | $0.71 | $0.83 | $0.45 |
 
 Medians include both on-demand and Spot offers unless a column says otherwise, and the table above includes live and stale offers. For live-only analysis use [`data/latest-live.csv`](data/latest-live.csv) or filter `freshness_status = 'live'`. Spot instances can be reclaimed, and listed availability can change at any time — verify the final price and terms with the provider before purchasing.
 
