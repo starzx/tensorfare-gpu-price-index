@@ -1,13 +1,13 @@
 {
   "schema_version": "1.1.0",
   "dataset_name": "TensorFare Cloud GPU Price Index",
-  "version": "2026-12",
-  "snapshot_date": "2026-12-31",
-  "export_time": "2026-12-31T13:21:35.841Z",
-  "generated_at": "2026-12-31T13:21:35.841Z",
+  "version": "2027-01",
+  "snapshot_date": "2027-01-02",
+  "export_time": "2027-01-02T12:30:51.578Z",
+  "generated_at": "2027-01-02T12:30:51.578Z",
   "source_api": "https://tensorfare.com/api/prices",
   "script": "scripts/update-dataset.mjs",
-  "script_commit": "46bd470004bb97803fec28cbf0474fe63b2db100",
+  "script_commit": "a6411952cf988230c2bb76d624f16fbbdfbd8936",
   "filters": {
     "latest.csv": {
       "freshness_status": "all (live and stale)"
@@ -17,30 +17,30 @@
     }
   },
   "counts": {
-    "total_offers": 3225,
-    "live_offers": 2419,
+    "total_offers": 3230,
+    "live_offers": 2424,
     "stale_offers": 806,
     "freshness_status": {
-      "live": 2419,
+      "live": 2424,
       "stale": 806
     }
   },
   "freshness_definition": "freshness_status is the collector freshness state at export time. live means observed by a live-collection path at export time, not a guarantee that the offer is currently available or that its price is unchanged.",
   "files": {
     "latest.json": {
-      "rows": 3225,
-      "bytes": 2930801,
-      "sha256": "bd8b37333338dfb4e94d87cfb3397d98266309d7e3d7fa595cee04b8d7eeab2e"
+      "rows": 3230,
+      "bytes": 2935266,
+      "sha256": "6a40433fae9b88efd987c4e391e7f6ea57c81a6f7d65980e010b84f21b364225"
     },
     "latest.csv": {
-      "rows": 3225,
-      "bytes": 583652,
-      "sha256": "fc62554bbb1bc920729e2ac1fd2e3056a6c84d5651b1d074f406ea5cd9001777"
+      "rows": 3230,
+      "bytes": 584464,
+      "sha256": "31489ada6752cc9647875fad234006583f63319d8c60a81d513aaa4d389fd7dd"
     },
     "latest-live.csv": {
-      "rows": 2419,
-      "bytes": 443175,
-      "sha256": "681fd05afbdc9a396b1895c7788bb42c0699a90cccf03954c2574ad18319fe60"
+      "rows": 2424,
+      "bytes": 443988,
+      "sha256": "22c9d59df1fd3f9a78cb1cc61b638f43c0092562b1e89f24d189253bbecda6da"
     }
   }
 }
